@@ -1,0 +1,27 @@
+name: Populate Database
+on:
+  workflow_dispatch:
+  jobs:
+    run-scripts:
+        runs-on: ubuntu-latest
+            env:
+                  MYSQL_HOST: turntable.proxy.rlwy.net
+                        MYSQL_PORT: 19033
+                              MYSQL_USER: root
+                                    MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+                                          MYSQL_DB: railway
+                                              steps:
+                                                    - uses: actions/checkout@v3
+                                                          - name: Set up Python
+                                                                  uses: actions/setup-python@v4
+                                                                          with:
+                                                                                    python-version: '3.9'
+                                                                                          - name: Install dependencies
+                                                                                                  run: |
+                                                                                                            python -m pip install --upgrade pip
+                                                                                                                      pip install mysql-connector-python pandas
+                                                                                                                            - name: Run ETL Script
+                                                                                                                                    run: python etl_script.py
+                                                                                                                                          - name: Run ML Script
+                                                                                                                                                  run: python ml_script.py
+                                                                                                                                                  
