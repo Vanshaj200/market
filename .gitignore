@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Environment -- NEVER commit credentials
+.env
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Data files (too large for git)
+data/*.xlsx
+data/*.csv
+data/*.db
+data/*.pkl
+
+# ML artifacts
+ml/*.pkl
+ml/*.joblib
+ml/scaler.save
+ml/*.png
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Auto-generated analysis output
+graphify-out/
