@@ -133,7 +133,7 @@ python ml\cluster.py
 
 - Builds RFM features from MySQL
 - Fits K-Means (k=4)
-- Assigns persona labels: Champions, Loyal, At Risk, Hibernating
+- Assigns persona labels: Champions, Promising, At Risk, Hibernating
 - Writes `segment_id` and `segment_label` back to `customers` table
 - Saves model to `ml/kmeans_model.pkl`
 
@@ -253,15 +253,17 @@ in the registry, then `terraform destroy -var deletion_protection=false`.
 
 **Algorithm:** K-Means (scikit-learn), k=4  
 **Features:** Recency (days since last purchase), Frequency (unique invoices), Monetary (total spend £)  
-**Preprocessing:** StandardScaler  
-**Persona assignment:** Derived from centroid positions (composite RFM score), not hard-coded cluster indices
+**Preprocessing:** log(1 + x), then StandardScaler  
+**Persona assignment:** each cluster's median recency and spend compared with the median of all customers
 
-| Persona     | Recency | Frequency | Monetary | Description               |
-|-------------|---------|-----------|----------|---------------------------|
-| Champions   | Low     | High      | High     | Best customers            |
-| Loyal       | Low     | High      | Moderate | Reliable repeat buyers    |
-| At Risk     | High    | Moderate  | High     | Were good, going dormant  |
-| Hibernating | High    | Low       | Low      | Inactive, low value       |
+| Persona     | Bought recently | Spend above median | Description                          |
+|-------------|-----------------|--------------------|--------------------------------------|
+| Champions   | Yes             | Yes                | Best customers                       |
+| Promising   | Yes             | No                 | Active, still spending little        |
+| At Risk     | No              | Yes                | Worth re-engaging before they lapse  |
+| Hibernating | No              | No                 | Inactive, low value                  |
+
+**Why the log step:** frequency and spend are heavily skewed (skew of about 12 and 19). Clustering the raw values gave a higher silhouette score (0.62 against 0.34) mainly by isolating a few very large buyers, and left 3,054 of 4,338 customers in one group. The log step trades that score for four groups of usable size.
 
 ---
 

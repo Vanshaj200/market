@@ -99,15 +99,18 @@ def build_rfm(engine) -> pd.DataFrame:
 
 def scale_rfm(rfm: pd.DataFrame) -> tuple[pd.DataFrame, StandardScaler]:
     """
-    Applies StandardScaler to recency, frequency, monetary.
+    Log-transforms recency, frequency, monetary, then applies StandardScaler.
     Returns (scaled_df, fitted_scaler).
-    The scaler is returned so cluster.py can inverse-transform centroids.
+
+    Frequency and monetary are heavily skewed: without the log step a few very
+    large buyers get their own clusters and most customers fall into one group.
+    The scaler is fitted on log1p values, so apply np.log1p before reusing it.
     """
     scaler = StandardScaler()
     features = ["recency", "frequency", "monetary"]
     rfm_scaled = rfm.copy()
     rfm_scaled[["recency_scaled", "frequency_scaled", "monetary_scaled"]] = \
-        scaler.fit_transform(rfm[features])
+        scaler.fit_transform(np.log1p(rfm[features]))
     return rfm_scaled, scaler
 
 

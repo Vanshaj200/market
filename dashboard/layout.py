@@ -12,7 +12,7 @@ import dash_bootstrap_components as dbc   # installed via: pip install dash-boot
 SEGMENT_OPTIONS = [
     {"label": "All Segments", "value": "ALL"},
     {"label": "Champions",    "value": "Champions"},
-    {"label": "Loyal",        "value": "Loyal"},
+    {"label": "Promising",    "value": "Promising"},
     {"label": "At Risk",      "value": "At Risk"},
     {"label": "Hibernating",  "value": "Hibernating"},
 ]

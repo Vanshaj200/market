@@ -12,7 +12,7 @@ import pandas as pd
 
 SEGMENT_COLOR_MAP = {
     "Champions":  "#2ecc71",
-    "Loyal":      "#3498db",
+    "Promising":  "#3498db",
     "At Risk":    "#e67e22",
     "Hibernating":"#e74c3c",
 }
@@ -150,7 +150,7 @@ def churn_scatter(customers_data: list[dict]) -> go.Figure:
         margin=dict(l=40, r=20, t=50, b=40),
     )
 
-    # Quadrant annotation: high recency + high spend = "At Risk"
+    # Median guide lines: top-right (older purchase, higher spend) is worth re-engaging
     x_mid = df["recency_plot"].median()
     y_mid = df["monetary_plot"].median()
     fig.add_shape(type="line", x0=x_mid, x1=x_mid, y0=0, y1=m_cap,
