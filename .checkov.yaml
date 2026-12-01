@@ -1,0 +1,13 @@
+framework:
+  - terraform
+  - dockerfile
+  - github_actions
+  - secrets
+skip-path:
+  - venv
+  - data
+  - graphify-out
+  - notebooks
+# populate_db.yml is an older workflow that is not valid YAML yet.
+  - .github/workflows/populate_db.yml
+compact: true

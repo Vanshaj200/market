@@ -2,6 +2,7 @@ fastapi==0.115.0
 uvicorn[standard]==0.32.0
 sqlalchemy==2.0.36
 pymysql==1.1.1
+cryptography>=43   # PyMySQL needs it for MySQL 8 password authentication
 pandas==2.2.3
 numpy==1.26.4
 scikit-learn==1.5.2

@@ -36,7 +36,10 @@ def _build_engine():
     db      = os.getenv("MYSQL_DB", "retail_db")
     password = urllib.parse.quote_plus(raw_pw)
     url = f"mysql+pymysql://{user}:{password}@{host}:{port}/{db}?charset=utf8mb4"
-    return create_engine(url, pool_pre_ping=True, pool_size=10, max_overflow=20)
+    ssl_ca = os.getenv("MYSQL_SSL_CA")   # set in the cloud, where the database requires TLS
+    connect_args = {"ssl": {"ca": ssl_ca}} if ssl_ca else {}
+    return create_engine(url, pool_pre_ping=True, pool_size=10, max_overflow=20,
+                         connect_args=connect_args)
 
 
 engine       = _build_engine()

@@ -44,11 +44,14 @@ def step_schema():
     pw     = os.getenv("MYSQL_PASSWORD", "")
     db     = os.getenv("MYSQL_DB", "retail_db")
 
+    ssl_ca = os.getenv("MYSQL_SSL_CA")
+
     info(f"Connecting to MySQL at {host}:{port} ...")
     try:
         conn = pymysql.connect(
             host=host, port=port, user=user, password=pw,
             charset="utf8mb4", autocommit=True,
+            ssl={"ca": ssl_ca} if ssl_ca else None,
         )
     except Exception as e:
         err(f"Cannot connect to MySQL: {e}")

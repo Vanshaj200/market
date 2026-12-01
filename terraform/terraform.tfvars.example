@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars and set your own public IP address followed by /32.
+allowed_cidr = "203.0.113.7/32"

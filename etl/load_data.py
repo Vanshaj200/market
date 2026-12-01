@@ -56,7 +56,10 @@ def get_engine():
     # @ in password must be URL-encoded
     password = urllib.parse.quote_plus(raw_pw)
     url = f"mysql+pymysql://{user}:{password}@{host}:{port}/{db}?charset=utf8mb4"
-    return create_engine(url, pool_pre_ping=True)
+    ssl_ca = os.getenv("MYSQL_SSL_CA")   # set in the cloud, where the database requires TLS
+    connect_args = {"ssl": {"ca": ssl_ca}} if ssl_ca else {}
+    return create_engine(url, pool_pre_ping=True,
+                         connect_args=connect_args)
 
 
 def download_xlsx():
