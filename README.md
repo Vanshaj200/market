@@ -170,6 +170,62 @@ Open: http://localhost:8050
 
 ---
 
+## Run with Docker
+
+Needs Docker Desktop. Add `DB_PASSWORD` and `DB_ROOT_PASSWORD` to `.env` (any strong values), then:
+
+```cmd
+docker compose up -d --build
+docker compose run --rm seed
+```
+
+Open http://localhost:8050. The `seed` step is for the first run: it recreates the tables and reloads the data.
+`docker compose down` stops the stack and keeps the data; add `-v` to delete it.
+
+---
+
+## Deploy to AWS with Terraform
+
+The code in `terraform/` creates billable resources (load balancer, RDS, Fargate, public IPs).
+Run `terraform destroy` when you no longer need them.
+
+```
+your IP -> load balancer :80 -> dashboard :8050 -> API (localhost) -> RDS MySQL :3306
+           public subnets                                            private subnets
+```
+
+1. `cd terraform`, copy `terraform.tfvars.example` to `terraform.tfvars` and set your IP.
+2. `terraform init`, then `terraform apply -var desired_count=0`.
+3. Log Docker in to the registry, then build and push the image to the `ecr_repository_url` output with tag `v1`.
+4. Run the command in the `seed_command` output and wait for the task to finish.
+5. `terraform apply` to start the dashboard, then open `dashboard_url`.
+
+To remove it: `terraform apply -var deletion_protection=false -var desired_count=0`, delete the images
+in the registry, then `terraform destroy -var deletion_protection=false`.
+
+### Security controls
+
+| Control | Where |
+|---------|-------|
+| Database in private subnets with no internet route and no public address | `network.tf`, `database.tf` |
+| Security groups allow only the path shown above | `security.tf` |
+| Dashboard reachable only from `allowed_cidr`; `/0` is rejected | `variables.tf` |
+| Encrypted storage and TLS-only database connections | `database.tf` |
+| Database password generated and held in Secrets Manager | `database.tf` |
+| IAM roles limited to specific resources | `security.tf`, `compute.tf` |
+| Image scanning and fixed image tags | `compute.tf` |
+| VPC flow logs | `security.tf` |
+| Terraform, Dockerfile, workflow and secret scans on pull requests | `.github/workflows/security.yml` |
+
+### Known limits
+
+- The dashboard is served over HTTP and has no login. HTTPS needs a domain and certificate.
+- Some scanner checks are skipped on purpose (cost or no domain); each `checkov:skip` comment gives the reason.
+- The app connects as the database administrator; a separate limited user is still to be added.
+- RDS rotates the password on a schedule. Redeploy the service afterwards so tasks read the new one.
+
+---
+
 ## API Endpoints
 
 | Method | Endpoint     | Description                                      |

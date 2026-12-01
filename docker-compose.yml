@@ -1,0 +1,74 @@
+# Local stack: MySQL + API + dashboard.
+#   docker compose up -d --build
+#   docker compose run --rm seed      (first time only: it recreates the tables)
+
+x-app: &app
+  build: .
+  image: market-dashboard:local
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+x-db-env: &db-env
+  MYSQL_HOST: db
+  MYSQL_PORT: "3306"
+  MYSQL_USER: app
+  MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+  MYSQL_DB: retail_db
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: retail_db
+      MYSQL_USER: app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+    # No published port: only containers on this network can reach the database.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    <<: *app
+    environment: *db-env
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  dashboard:
+    <<: *app
+    command: ["gunicorn", "dashboard.app:server", "--bind", "0.0.0.0:8050", "--workers", "2", "--timeout", "120"]
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8050:8050"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  seed:
+    <<: *app
+    profiles: ["seed"]
+    command: ["python", "seed.py"]
+    environment: *db-env
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

@@ -1,0 +1,15 @@
+.git
+.github
+.vscode
+.env
+.env.*
+venv
+.venv
+**/__pycache__
+**/*.pyc
+data
+ml/*.pkl
+ml/*.png
+notebooks
+graphify-out
+terraform

@@ -26,6 +26,13 @@ ml/*.joblib
 ml/scaler.save
 ml/*.png
 
+# Terraform state and local settings (state can contain secrets)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+
 # IDE / OS
 .vscode/
 .idea/
